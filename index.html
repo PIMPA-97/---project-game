@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<title>Спаси Планетата</title>
+
+<!-- ВЪНШЕН CSS -->
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<!-- INTRO -->
+<div id="intro">
+    <h1>Спаси Планетата</h1>
+
+    <p>
+        Годината е <b>2026</b>. Планетата Земя е затрупана от отпадъци.  
+        Енергийните и водните ресурси са на изчезване.  
+        Природата е на ръба на колапс.  
+
+        <br><br>
+
+        За да помогнат, учениците от 9 клас разработиха тази игра,  
+        с която всички заедно да се опитаме да спасим света.  
+    </p>
+
+    <img id="students" src="students.jpg" alt="Ученици">
+
+    <br>
+
+    <button onclick="startGame()">▶ СТАРТ</button>
+</div>
+
+<h1>Спаси Планетата</h1>
+
+<div id="scoreboard">
+    Точки: <span id="score">0</span> |
+    Пропуснати: <span id="missed">0</span> |
+    Ниво: EASY
+</div>
+
+<div id="game">
+    <img id="cryPlanet" src="cry.webp" alt="Cry Planet">
+    <img id="happyPlanet" src="happy.png" alt="Happy Planet">
+</div>
+
+<div id="message"></div>
+
+<script>
+let score = 0;
+let missed = 0;
+let gameRunning = false;
+let spawnInterval;
+let fallSpeed = 3500;
+
+const game = document.getElementById("game");
+const scoreEl = document.getElementById("score");
+const missedEl = document.getElementById("missed");
+const message = document.getElementById("message");
+const intro = document.getElementById("intro");
+const cryPlanet = document.getElementById("cryPlanet");
+const happyPlanet = document.getElementById("happyPlanet");
+
+// START
+function startGame() {
+    intro.style.display = "none";
+
+    score = 0;
+    missed = 0;
+    gameRunning = true;
+
+    scoreEl.textContent = score;
+    missedEl.textContent = missed;
+
+    message.textContent = "";
+
+    cryPlanet.style.display = "none";
+    happyPlanet.style.display = "none";
+
+    clearInterval(spawnInterval);
+    spawnInterval = setInterval(createTrash, 800);
+}
+
+// TRASH
+function createTrash() {
+    if (!gameRunning) return;
+
+    const trash = document.createElement("div");
+    trash.classList.add("trash");
+
+    const items = ["🗑️", "🥤", "🧴", "⚡", "🍾"];
+    trash.textContent = items[Math.floor(Math.random() * items.length)];
+
+    trash.style.left = Math.random() * 90 + "%";
+    trash.style.animationDuration = fallSpeed + "ms";
+
+    game.appendChild(trash);
+
+    trash.addEventListener("click", () => {
+        if (!gameRunning) return;
+
+        score++;
+        scoreEl.textContent = score;
+        trash.remove();
+
+        if (score >= 20) winGame();
+    });
+
+    setTimeout(() => {
+        if (trash.parentElement) {
+            trash.remove();
+
+            if (!gameRunning) return;
+
+            missed++;
+            missedEl.textContent = missed;
+
+            if (missed >= 10) gameOver();
+        }
+    }, fallSpeed);
+}
+
+// LOSE
+function gameOver() {
+    gameRunning = false;
+    clearInterval(spawnInterval);
+
+    message.textContent = "О, НЕЕЕ! ТИ ИЗГУБИ БИТКАТА.";
+
+    cryPlanet.style.display = "block";
+    happyPlanet.style.display = "none";
+}
+
+// WIN
+function winGame() {
+    gameRunning = false;
+    clearInterval(spawnInterval);
+
+    message.textContent = "БРАВО! ПЛАНЕТАТА Е СПАСЕНА!";
+
+    happyPlanet.style.display = "block";
+    cryPlanet.style.display = "none";
+}
+</script>
+
+</body>
+</html>
